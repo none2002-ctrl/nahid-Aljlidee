@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>🎨 لعبة تعلم الحروف</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tahoma', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #a1c4fd 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #fff;
+            text-shadow: 3px 3px 0 #ff6b6b, 6px 6px 10px rgba(0, 0, 0, 0.2);
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+        
+        .game-container {
+            display: flex;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .tools {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 15px;
+            background: #fff5e6;
+            border-radius: 20px;
+            border: 3px dashed #ffb347;
+            min-width: 120px;
+        }
+        
+        .tools h3 {
+            text-align: center;
+            color: #e67e22;
+            margin-bottom: 5px;
+        }
+        
+        .color-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 4px solid #fff;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+            align-self: center;
+        }
+        
+        .color-btn:hover {
+            transform: scale(1.15);
+        }
+        
+        .color-btn.active {
+            border: 4px solid #333;
+            transform: scale(1.2);
+            box-shadow: 0 0 15px gold;
+        }
+        
+        .canvas-area {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        #drawCanvas {
+            cursor: crosshair;
+            display: block;
+        }
+        
+        .info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 150px;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+        }
+        
+        .btn-next {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+        
+        .btn-clear {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+        
+        .btn-speak {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .size-slider {
+            width: 100%;
+        }
+        /* رسالة أحسنت */
+        
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+        
+        .celebration-box {
+            background: linear-gradient(135deg, #ffeaa7, #fab1a0);
+            padding: 40px 60px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: bounce 0.6s;
+        }
+        
+        .celebration-box h2 {
+            font-size: 3em;
+            color: #d63031;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 0 #fff;
+        }
+        
+        .celebration-box p {
+            font-size: 1.5em;
+            color: #2d3436;
+            margin-bottom: 20px;
+        }
+        
+        .celebration-box .emoji {
+            font-size: 4em;
+            margin: 10px 0;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes bounce {
+            0% {
+                transform: scale(0);
+            }
+            60% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        .star {
+            position: absolute;
+            font-size: 2em;
+            animation: fall 2s linear forwards;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-50px) rotate(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🎨 لوّن الحرف </h1>
+
+    <div class="game-container">
+
+        <!-- أدوات التلوين -->
+        <div class="tools">
+            <h3>🖌️ الألوان</h3>
+            <button class="color-btn active" style="background:#e74c3c" data-color="#e74c3c"></button>
+            <button class="color-btn" style="background:#3498db" data-color="#3498db"></button>
+            <button class="color-btn" style="background:#2ecc71" data-color="#2ecc71"></button>
+            <button class="color-btn" style="background:#f39c12" data-color="#f39c12"></button>
+            <button class="color-btn" style="background:#9b59b6" data-color="#9b59b6"></button>
+            <button class="color-btn" style="background:#e91e63" data-color="#e91e63"></button>
+            <button class="color-btn" style="background:#1abc9c" data-color="#1abc9c"></button>
+            <button class="color-btn" style="background:#34495e" data-color="#34495e"></button>
+
+            <h3 style="margin-top:10px">📏 الحجم</h3>
+            <input type="range" class="size-slider" id="sizeSlider" min="10" max="60" value="25">
+
+            <button class="btn btn-clear" id="clearBtn">🧹 مسح</button>
+        </div>
+
+        <!-- منطقة الحرف -->
+        <div class="canvas-area">
+            <canvas id="drawCanvas" width="400" height="400"></canvas>
+        </div>
+
+        <!-- معلومات -->
+        <div class="info">
+            <div class="info-box">
+                <div>الحرف الحالي</div>
+                <div id="currentLetter" style="font-size:3em;margin-top:5px">أ</div>
+            </div>
+            <button class="btn btn-next" id="nextBtn">الحرف التالي ➡️</button>
+            <button class="btn btn-speak" id="speakBtn">🔊 استمع للحرف</button>
+        </div>
+
+
+        <script>
+            // ===== الحروف =====
+            const letters = ['أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي'];
+            let currentIndex = 0;
+            let currentColor = '#e74c3c';
+            let brushSize = 25;
+            let isDrawing = false;
+
+            // ===== إعداد Canvas =====
+            const canvas = document.getElementById('drawCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // canvas مخفي للحرف (يستخدم كـ mask)
+            const maskCanvas = document.createElement('canvas');
+            maskCanvas.width = canvas.width;
+            maskCanvas.height = canvas.height;
+            const maskCtx = maskCanvas.getContext('2d');
+
+            // canvas مخفي لرسم الطفل
+            const drawCanvas = document.createElement('canvas');
+            drawCanvas.width = canvas.width;
+            drawCanvas.height = canvas.height;
+            const drawCtx = drawCanvas.getContext('2d');
+            drawCtx.lineCap = 'round';
+            drawCtx.lineJoin = 'round';
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // ===== رسم الحرف كـ mask =====
+            function buildLetterMask(letter) {
+                maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+                maskCtx.fillStyle = 'white';
+                maskCtx.font = 'bold 320px Tahoma, Arial';
+                maskCtx.textAlign = 'center';
+                maskCtx.textBaseline = 'middle';
+                maskCtx.fillText(letter, maskCanvas.width / 2, maskCanvas.height / 2);
+            }
+
+            // ===== العرض =====
+            function render() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // 1) خلفية الحرف باهتة
+                ctx.save();
+                ctx.fillStyle = '#f0f0f0';
+                ctx.strokeStyle = '#ccc';
+                ctx.lineWidth = 3;
+                ctx.font = 'bold 320px Tahoma, Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(letters[currentIndex], canvas.width / 2, canvas.height / 2);
+                ctx.strokeText(letters[currentIndex], canvas.width / 2, canvas.height / 2);
+                ctx.restore();
+
+                // 2) تلوين الطفل مقصور داخل الحرف
+                ctx.save();
+                ctx.drawImage(drawCanvas, 0, 0);
+                ctx.globalCompositeOperation = 'destination-in';
+                ctx.drawImage(maskCanvas, 0, 0);
+                ctx.restore();
+
+                // 3) حدود الحرف فوق كل شيء
+                ctx.save();
+                ctx.strokeStyle = '#555';
+                ctx.lineWidth = 3;
+                ctx.font = 'bold 320px Tahoma, Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.strokeText(letters[currentIndex], canvas.width / 2, canvas.height / 2);
+                ctx.restore();
+            }
+
+            // ===== اختيار اللون =====
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentColor = btn.dataset.color;
+                });
+            });
+            // ===== حجم الفرشاة =====
+            document.getElementById('sizeSlider').addEventListener('input', e => {
+                brushSize = parseInt(e.target.value);
+            });
+
+            // ===== الرسم =====
+            function getPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: (clientX - rect.left) * (canvas.width / rect.width),
+                    y: (clientY - rect.top) * (canvas.height / rect.height)
+                };
+            }
+
+            function startDraw(e) {
+                isDrawing = true;
+                const pos = getPos(e);
+                drawCtx.fillStyle = currentColor;
+                drawCtx.beginPath();
+                drawCtx.arc(pos.x, pos.y, brushSize / 2, 0, Math.PI * 2);
+                drawCtx.fill();
+                render();
+                e.preventDefault();
+            }
+
+            function draw(e) {
+                if (!isDrawing) return;
+                const pos = getPos(e);
+                drawCtx.strokeStyle = currentColor;
+                drawCtx.lineWidth = brushSize;
+                drawCtx.lineTo(pos.x, pos.y);
+                drawCtx.stroke();
+                render();
+                e.preventDefault();
+            }
+
+            function stopDraw(e) {
+                if (!isDrawing) return;
+                isDrawing = false;
+                drawCtx.beginPath();
+                if (e) e.preventDefault();
+            }
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDraw);
+            canvas.addEventListener('mouseleave', stopDraw);
+            canvas.addEventListener('touchstart', startDraw, {
+                passive: false
+            });
+            canvas.addEventListener('touchmove', draw, {
+                passive: false
+            });
+            canvas.addEventListener('touchend', stopDraw);
+
+            // ===== نطق الحرف =====
+            function speakLetter(letter) {
+                if ('speechSynthesis' in window) {
+                    speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(letter);
+                    utterance.lang = 'ar-SA';
+                    utterance.rate = 0.7;
+                    utterance.pitch = 1.2;
+                    speechSynthesis.speak(utterance);
+                }
+            }
+
+            // ===== الحرف التالي =====
+            document.getElementById('nextBtn').addEventListener('click', () => {
+                currentIndex = (currentIndex + 1) % letters.length;
+                loadLetter();
+                celebrate();
+            });
+
+            // ===== زر الاستماع =====
+            document.getElementById('speakBtn').addEventListener('click', () => {
+                speakLetter(letters[currentIndex]);
+            });
+
+            // ===== مسح =====
+            document.getElementById('clearBtn').addEventListener('click', () => {
+                drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+                render();
+            });
+
+            // ===== رسالة أحسنت =====
+            function celebrate() {
+
+
+                for (let i = 0; i < 30; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.textContent = ['⭐', '🌟', '✨', '🎉', '🎊'][Math.floor(Math.random() * 5)];
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.animationDelay = Math.random() * 1 + 's';
+                    star.style.fontSize = (1 + Math.random() * 2) + 'em';
+                    div.appendChild(star);
+                }
+
+                setTimeout(() => div.remove(), 2000);
+            }
+
+            // ===== تحميل الحرف =====
+            function loadLetter() {
+                const letter = letters[currentIndex];
+                document.getElementById('currentLetter').textContent = letter;
+                buildLetterMask(letter);
+                drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+                render();
+                speakLetter(letter);
+            }
+
+            // ===== بدء اللعبة =====
+            loadLetter();
+        </script>
+
+</body>
+
+</html>
